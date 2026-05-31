@@ -59,6 +59,22 @@ func UninstallCommitMsgHook(repoPath string) error {
 	return nil
 }
 
+func CommitMsgHookInstalled(repoPath string) (bool, error) {
+	gitDir, err := findGitDir(repoPath)
+	if err != nil {
+		return false, err
+	}
+
+	hookPath := filepath.Join(gitDir, "hooks", HookName)
+	if _, err := os.Stat(hookPath); err == nil {
+		return true, nil
+	} else if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	} else {
+		return false, err
+	}
+}
+
 func findGitDir(start string) (string, error) {
 	dir, err := filepath.Abs(start)
 	if err != nil {

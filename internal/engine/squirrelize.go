@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"fmt"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -12,8 +13,34 @@ const (
 	defaultSuffix = " 다람쥐"
 )
 
+type Style string
+
+const (
+	StyleClassic Style = "classic"
+	StyleCute    Style = "cute"
+	StyleChaos   Style = "chaos"
+)
+
+func ParseStyle(value string) (Style, error) {
+	switch Style(value) {
+	case "", StyleClassic:
+		return StyleClassic, nil
+	case StyleCute:
+		return StyleCute, nil
+	case StyleChaos:
+		return StyleChaos, nil
+	default:
+		return "", fmt.Errorf("unknown style %q", value)
+	}
+}
+
 // SquirrelizeLine transforms one line. Empty and whitespace-only lines are preserved.
 func SquirrelizeLine(line string) string {
+	return SquirrelizeLineWithStyle(line, StyleClassic)
+}
+
+// SquirrelizeLineWithStyle transforms one line with the selected style.
+func SquirrelizeLineWithStyle(line string, style Style) string {
 	if line == "" || strings.TrimSpace(line) == "" {
 		return line
 	}
@@ -24,18 +51,26 @@ func SquirrelizeLine(line string) string {
 		return body + punctuation
 	}
 
+	var result string
 	switch {
 	case strings.HasSuffix(body, "다"):
-		return body + koreanSuffix + punctuation
+		result = body + koreanSuffix
 	case endsWithS(body):
-		return body + englishTail + punctuation
+		result = body + englishTail
 	default:
-		return body + defaultSuffix + punctuation
+		result = body + defaultSuffix
 	}
+
+	return applyStyle(result, style) + punctuation
 }
 
 // SquirrelizeLines transforms multiline input one line at a time.
 func SquirrelizeLines(input string) string {
+	return SquirrelizeLinesWithStyle(input, StyleClassic)
+}
+
+// SquirrelizeLinesWithStyle transforms multiline input one line at a time.
+func SquirrelizeLinesWithStyle(input string, style Style) string {
 	if input == "" {
 		return ""
 	}
@@ -58,11 +93,22 @@ func SquirrelizeLines(input string) string {
 			}
 		}
 
-		b.WriteString(SquirrelizeLine(content))
+		b.WriteString(SquirrelizeLineWithStyle(content, style))
 		b.WriteString(lineEnding)
 	}
 
 	return b.String()
+}
+
+func applyStyle(text string, style Style) string {
+	switch style {
+	case StyleCute:
+		return text + "~"
+	case StyleChaos:
+		return text + "!!!"
+	default:
+		return text
+	}
 }
 
 func splitTrailingPunctuation(line string) (string, string) {

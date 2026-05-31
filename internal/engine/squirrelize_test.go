@@ -42,3 +42,32 @@ func TestSquirrelizeLines(t *testing.T) {
 		t.Fatalf("SquirrelizeLines() = %q, want %q", got, want)
 	}
 }
+
+func TestSquirrelizeLineWithStyle(t *testing.T) {
+	tests := []struct {
+		name  string
+		style Style
+		in    string
+		want  string
+	}{
+		{name: "classic", style: StyleClassic, in: "DNS!", want: "DNSquirrel!"},
+		{name: "cute", style: StyleCute, in: "DNS!", want: "DNSquirrel~!"},
+		{name: "chaos", style: StyleChaos, in: "배포 완료.", want: "배포 완료 다람쥐!!!."},
+		{name: "already squirrelized", style: StyleCute, in: "DNSquirrel", want: "DNSquirrel"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := SquirrelizeLineWithStyle(tt.in, tt.style)
+			if got != tt.want {
+				t.Fatalf("SquirrelizeLineWithStyle(%q, %q) = %q, want %q", tt.in, tt.style, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestParseStyle(t *testing.T) {
+	if _, err := ParseStyle("nope"); err == nil {
+		t.Fatal("ParseStyle() expected error")
+	}
+}

@@ -70,6 +70,50 @@ Overwrite the file in place:
 squirrelize file README.md --write
 ```
 
+Choose a style:
+
+```sh
+squirrelize --style cute "DNS!"
+```
+
+Output:
+
+```txt
+DNSquirrel~!
+```
+
+Available styles:
+
+| Style | Behavior |
+| --- | --- |
+| `classic` | Uses the default squirrelize rules |
+| `cute` | Adds `~` before trailing punctuation |
+| `chaos` | Adds `!!!` before trailing punctuation |
+
+Print random squirrelized samples:
+
+```sh
+squirrelize random --count 3
+```
+
+Check the local setup:
+
+```sh
+squirrelize doctor
+```
+
+Print the current version:
+
+```sh
+squirrelize version
+```
+
+Generate zsh completion:
+
+```sh
+squirrelize completion zsh > ~/.zsh/completions/_squirrelize
+```
+
 ## Rules
 
 | Condition | Transform | Example |
